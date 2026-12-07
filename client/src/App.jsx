@@ -8,6 +8,7 @@ import Profile from './pages/Profile';
 import EditProfile from './pages/EditProfile';
 import NewProject from './pages/NewProject';
 import Developers from './pages/Developers';
+import Landing from './pages/Landing';
 
 // Pages that need login
 function Private({ children }) {
@@ -21,7 +22,7 @@ export default function App() {
       <Navbar />
       <main className="container">
         <Routes>
-          <Route path="/" element={<Feed />} />
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/developers" element={<Developers />} />
@@ -34,4 +35,9 @@ export default function App() {
       </main>
     </>
   );
+}
+
+function Home() {
+  const { user } = useAuth();
+  return user ? <Feed /> : <Landing />;
 }
