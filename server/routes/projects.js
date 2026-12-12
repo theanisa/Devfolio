@@ -2,7 +2,7 @@ const router = require('express').Router();
 const Project = require('../models/Project');
 const User = require('../models/User');
 const auth = require('../middleware/auth');
-const upload = require('../middleware/upload');
+const upload = require('../middleware/projectUpload');
 const wrap = require('../middleware/wrap');
 
 const full = (q) =>
@@ -20,8 +20,11 @@ router.get('/following', auth, wrap(async (req, res) => {
   res.json(await full(Project.find({ author: { $in: me.following } }).sort('-createdAt').limit(50)));
 }));
 
-// POST /api/projects   (upload a project, up to 4 images)
-router.post('/', auth, upload.array('images', 4), wrap(async (req, res) => {
+// POST /api/projects (any number of images and up to 2 optional recordings)
+router.post('/', auth, upload.fields([
+  { name: 'images' },
+  { name: 'screenRecordings', maxCount: 2 },
+]), wrap(async (req, res) => {
   const { title, description, techStack, liveLink, githubLink } = req.body || {};
   if (typeof title !== 'string' || !title.trim() || typeof description !== 'string' || !description.trim())
     return res.status(400).json({ message: 'Title and description are required' });
@@ -32,7 +35,8 @@ router.post('/', auth, upload.array('images', 4), wrap(async (req, res) => {
     techStack: typeof techStack === 'string' ? [...new Set(techStack.split(',').map((s) => s.trim()).filter(Boolean))] : [],
     liveLink,
     githubLink,
-    images: (req.files || []).map((f) => '/uploads/' + f.filename),
+    images: (req.files?.images || []).map((f) => '/uploads/' + f.filename),
+    screenRecordings: (req.files?.screenRecordings || []).map((f) => '/uploads/' + f.filename),
   });
   res.json(await full(Project.findById(p._id)));
 }));

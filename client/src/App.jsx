@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import Navbar from './components/Navbar';
 import Feed from './pages/Feed';
@@ -17,10 +17,20 @@ function Private({ children }) {
 }
 
 export default function App() {
+  const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isLanding = location.pathname === '/' && !user;
+
   return (
     <>
       <Navbar />
       <main className="container">
+        {!isLanding && (
+          <button type="button" className="btn secondary back-button" onClick={() => navigate(-1)}>
+            <span aria-hidden="true">←</span> Back
+          </button>
+        )}
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />

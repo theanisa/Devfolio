@@ -10,6 +10,7 @@ const projectSchema = new mongoose.Schema(
     liveLink: String,
     githubLink: String,
     images: [String],
+    screenRecordings: [String],
     likes: [{ type: ObjectId, ref: 'User' }],
     comments: [
       {

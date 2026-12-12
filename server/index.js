@@ -45,9 +45,11 @@ app.use((err, req, res, next) => {
   if (err.name === 'MulterError') {
     const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
     const message = err.code === 'LIMIT_FILE_SIZE'
-      ? 'Images must be 5 MB or smaller'
-      : err.code === 'LIMIT_FILE_COUNT'
-        ? 'You can upload at most 4 images'
+      ? err.field === 'screenRecordings'
+        ? 'Screen recordings must be 100 MB or smaller'
+        : 'Images must be 5 MB or smaller'
+      : err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE'
+        ? 'You can upload any number of images and at most 2 screen recordings'
         : 'Invalid image upload';
     return res.status(status).json({ message });
   }

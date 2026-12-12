@@ -48,6 +48,16 @@ export default function ProjectCard({ project: p, onUpdate, onDelete }) {
       {p.images.length > 0 && (
         <div className="images">{p.images.map((src) => <img key={src} src={src} alt={p.title} />)}</div>
       )}
+      {p.screenRecordings?.length > 0 && (
+        <div className="screen-recordings" aria-label={`${p.title} screen recordings`}>
+          {p.screenRecordings.map((src) => (
+            <video key={src} controls preload="metadata" playsInline aria-label={`${p.title} screen recording`}>
+              <source src={src} />
+              Your browser does not support embedded video. <a href={src}>Open the recording</a>.
+            </video>
+          ))}
+        </div>
+      )}
 
       <div className="links">
         {p.liveLink && <a href={p.liveLink} target="_blank" rel="noreferrer">Live demo</a>}
